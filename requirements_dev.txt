@@ -1,0 +1,10 @@
+# Minimal requirements to run the web UI for quick testing
+Django>=4.2
+Pillow>=10.0.0
+djangorestframework>=3.14.0
+# Optional heavy deps (install later if needed):
+# opencv-python
+# face-recognition
+# pyzbar
+# SpeechRecognition
+# pyttsx3
