@@ -1,14 +1,19 @@
 from django.urls import path
-from . import views
+
+from .api import (
+    BookLoanView,
+    CatalogView,
+    GatekeeperAuthView,
+    SessionStatusView,
+)
+from .views import index
 
 app_name = 'bot'
 
 urlpatterns = [
-    path('', views.index, name='index'),
-    path('api/face_auth/', views.api_face_auth, name='api_face_auth'),
-    path('api/barcode_scan/', views.api_barcode_scan, name='api_barcode_scan'),
-    path('api/chat/', views.api_chat, name='api_chat'),
-    path('api/search/', views.api_search, name='api_search'),
-    path('api/issue/', views.api_issue, name='api_issue'),
-    path('api/return/', views.api_return, name='api_return'),
+    path('', index, name='index'),
+    path('api/v1/gatekeeper/face-auth/', GatekeeperAuthView.as_view(), name='gatekeeper_face_auth'),
+    path('api/v1/lending/checkout/', BookLoanView.as_view(), name='book_lending_checkout'),
+    path('api/v1/session/status/', SessionStatusView.as_view(), name='session_status'),
+    path('api/v1/catalog/', CatalogView.as_view(), name='catalog'),
 ]

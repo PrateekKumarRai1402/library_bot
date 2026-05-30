@@ -2,8 +2,11 @@
 Django>=4.2
 Pillow>=10.0.0
 djangorestframework>=3.14.0
-# Optional heavy deps (install later if needed):
-# opencv-python
+streamlit>=1.26.0
+requests>=2.31.0
+
+# Optional hardware / computer vision dependencies
+# opencv-python-headless
 # face-recognition
 # pyzbar
 # SpeechRecognition

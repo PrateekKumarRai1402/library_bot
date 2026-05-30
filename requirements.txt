@@ -13,25 +13,22 @@
 # tkinter is bundled with CPython; no pip install needed.
 
 # ── Vision ────────────────────────────────────────────────────────────────
-opencv-python>=4.8.0
+# ── Computer Vision & Biometrics ──────────────────────────────────────────
+opencv-python-headless>=4.8.0
 face-recognition>=1.3.0
 pyzbar>=0.1.9
+numpy>=1.24.0
+Pillow>=10.0.0
 
-# ── Audio Input ───────────────────────────────────────────────────────────
+# ── Kiosk Interface ───────────────────────────────────────────────────────
+streamlit>=1.26.0
+requests>=2.31.0
+
+# ── Web Backend ─────────────────────────────────────────────────────
+Django>=4.2
+djangorestframework>=3.14.0
+
+# ── Optional audio / voice features
 SpeechRecognition>=3.10.0
 pyaudio>=0.2.13           # Required by SpeechRecognition for microphone access
-
-# ── Audio Output ──────────────────────────────────────────────────────────
 pyttsx3>=2.90
-
-# ── Database ──────────────────────────────────────────────────────────────
-# sqlite3 is bundled with CPython; no pip install needed.
-
-# ── Camera preview (optional but recommended) ─────────────────────────────
-Pillow>=10.0.0            # PIL used for Tkinter camera frame display
-
-# ── Utilities ─────────────────────────────────────────────────────────────
-numpy>=1.24.0             # required by face_recognition and OpenCV
-django>=4.2
-Pillow>=10.0.0
-djangorestframework>=3.14.0

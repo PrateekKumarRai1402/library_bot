@@ -1,202 +1,105 @@
-Library Bot — Django Web Conversion
-=================================
+# Face Recognition Digital Librarian Kiosk
 
-This workspace contains a Django-based web version of the Library Bot prototype.
+This repository contains a production-style Django REST backend and Streamlit kiosk interface for an autonomous face recognition and barcode-driven library lending system.
 
-Quick start (development):
+## Quick Start
 
-1. Create and activate a virtualenv (recommended):
+1. Create and activate a virtual environment:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-2. Install dependencies:
+2. Install the Python dependencies:
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-3. Run migrations and start the dev server:
+3. Run Django migrations and start the backend server:
 
 ```powershell
 python manage.py migrate
-python manage.py createsuperuser  # optional: create admin user
+python manage.py createsuperuser  # optional
 python manage.py runserver
 ```
 
-4. Open http://127.0.0.1:8000/ in a modern browser. Use the Admin panel at /admin/.
+4. Start the kiosk UI in another terminal:
 
-Notes:
-- Face recognition and barcode decoding run server-side upon image upload. Ensure `registered_faces/` contains representative images (e.g. `Rahul.jpg`).
-- Browser microphone uses the Web Speech API for speech-to-text and browser SpeechSynthesis for TTS.
-- For AI-enhanced conversational replies, integrate an external API (OpenAI or Hugging Face); see `bot/views.py` for the chat endpoint.
-# 📚 Library Bot (P07) — Setup & Usage Guide
-
-## Project Structure
-
-```
-library_bot/
-├── main.py                        ← Entry point
-├── requirements.txt               ← pip dependencies
-├── library_bot.log                ← Runtime log (auto-created)
-├── data/
-│   └── library.db                 ← SQLite database (auto-created)
-├── registered_faces/              ← Place user face images here
-│   ├── Rahul.jpg
-│   └── Priya.jpg
-└── modules/
-    ├── __init__.py
-    ├── database.py                ← SQLite ledger (users/books/loans)
-    ├── biometric_auth.py          ← Face-ID via webcam
-    ├── barcode_scanner.py         ← ISBN scanning via webcam + pyzbar
-    ├── voice_nlp.py               ← Mic input + intent parsing + TTS
-    ├── transaction_manager.py     ← Issue/Return business logic
-    └── dashboard.py               ← Tkinter admin dashboard (main UI)
+```powershell
+streamlit run streamlit_kiosk.py
 ```
 
----
+5. Open the browser at the Streamlit URL shown in the terminal (typically `http://localhost:8501`).
 
-## 1 · Prerequisites
+## Architecture Overview
 
-| Requirement | Notes |
-|-------------|-------|
-| Python 3.9+ | Tested on 3.10 / 3.11 |
-| Webcam | USB or built-in |
-| Microphone | Built-in or USB |
-| Speakers | For TTS output |
-| cmake + C++ build tools | Required by `dlib` → `face-recognition` |
+- `librarybot_web/` — Django project configuration and settings.
+- `bot/` — API app containing models, serializers, endpoints, utilities, templates, and static kiosk UI assets.
+- `streamlit_kiosk.py` — Streamlit-based kiosk frontend.
+- `requirements.txt` — backend and kiosk dependencies.
+- `data/library.db` — SQLite database file created after migration.
 
-### Windows (cmake + dlib pre-built wheels)
-```
-pip install cmake
-pip install dlib
-pip install face-recognition
-```
+## Core Features
 
-### Linux
-```
-sudo apt-get install python3-dev cmake build-essential libboost-all-dev
-```
+- Face login using `face-recognition` and Euclidean vector matching with a strict threshold.
+- Custom face print serialization from 128-d NumPy arrays into JSON strings for persistent storage.
+- Barcode ISBN scanning with `pyzbar` to support autonomous book checkout.
+- Book catalog management with shelf row/column layout and stock count tracking.
+- Automated active school session validation and fraud blocking.
+- Secure checkout flow that decrements inventory and logs 14-day loan transactions.
+- Streamlit kiosk UI with camera capture, flow guidance, and Tailwind-style presentation.
 
-### macOS
-```
-brew install cmake boost
-```
+## API Endpoints
 
----
+- `POST /api/v1/gatekeeper/face-auth/` — authenticates a student by face snapshot.
+- `POST /api/v1/lending/checkout/` — accepts a barcode image and student ID, then issues a loan.
+- `GET /api/v1/session/status/` — returns the current active school session windows.
+- `GET /api/v1/catalog/` — returns the current book catalog.
 
-## 2 · Installation
+## Running the Backend
 
-```bash
-# 1. Clone / unzip the project
-cd library_bot
-
-# 2. Create a virtual environment (recommended)
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Linux/macOS:
-source .venv/bin/activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. (Linux) Install pyzbar system library
-sudo apt-get install libzbar0
+```powershell
+python manage.py migrate
+python manage.py runserver
 ```
 
----
+Then visit `http://127.0.0.1:8000/` for the web kiosk frontend or use the Streamlit kiosk interface.
 
-## 3 · Registering Faces
+## Running the Streamlit Kiosk
 
-Place a clear, well-lit `.jpg` or `.png` face photograph named after the
-user in the `registered_faces/` folder:
-
-```
-registered_faces/
-├── Rahul.jpg      ← logs in as "Rahul"
-└── Priya.jpg      ← logs in as "Priya"
+```powershell
+streamlit run streamlit_kiosk.py
 ```
 
-The file name (without extension) becomes the user name matched in the DB.
+The kiosk interface supports:
 
-Alternatively, click **Add User** in the dashboard and use **Face Login**
-which will capture a new face on-the-fly (see `FaceAuthenticator.register_face`).
+- Live face capture for secure authentication.
+- Physical barcode scanning from the webcam.
+- Real-time due date display and shelf location confirmation.
+- Session state management and sign-out.
 
----
+## Notes on Face Enrollment
 
-## 4 · Running the Application
+Face vectors are stored as JSON strings in the database. To register new students, add face encodings using the Django admin or a custom enrollment workflow.
 
-```bash
-python main.py
-```
+## System Requirements
 
-The Tkinter dashboard will open.  Demo data (7 books, 3 users) is seeded
-automatically on first run.
+- Python 3.10+ recommended
+- Webcam access for browser/Streamlit capture
+- `dlib`/`face-recognition` dependencies require `cmake` and a C++ build environment on some platforms
+- `pyzbar` may require a native zbar library on Linux/macOS
 
----
+## Troubleshooting
 
-## 5 · Hands-Free Workflow
+- `ModuleNotFoundError: face_recognition` — install `cmake`, `dlib`, and `face-recognition`.
+- `ModuleNotFoundError: pyzbar` — install `pyzbar`; on Linux install `libzbar0`.
+- Camera access denied — allow the browser to use the webcam.
+- Session blocked as `SECURITY_FRAUD` — the detected profile is not matched to the current active school session.
 
-### Step 1 — Authenticate
-1. Click **🔒 Face Login**.
-2. Look at the webcam — your face is matched against `registered_faces/`.
-3. On success, the top-right shows your name.
+## Next Steps
 
-### Step 2 — Scan a Book
-1. Click **📷 Scan ISBN**.
-2. Hold the book's barcode up to the webcam.
-3. The decoded ISBN appears below the camera preview.
-
-### Step 3 — Voice Commands
-Click **🎙 Voice Command** and say one of:
-
-| Intent | Example utterance |
-|--------|-------------------|
-| Search | *"Is there a book on machine learning?"* |
-| Issue  | *"Issue this book"* / *"Borrow this book"* |
-| Return | *"Return this book"* |
-| Status | *"What books do I have?"* / *"My fines"* |
-| Help   | *"Help"* |
-| Quit   | *"Quit"* / *"Goodbye"* |
-
----
-
-## 6 · Database Schema
-
-```sql
-users       (user_id, name, face_path, email, joined_on)
-books       (book_id, isbn, title, author, genre, available)
-issued_logs (log_id, user_id, book_id, issue_date, due_date,
-             return_date, fine_amount, condition, status)
-```
-
-Fine rate: **₹5.00 / day** overdue.  Loan period: **14 days**.
-
----
-
-## 7 · Module Summary
-
-| Module | Class | Purpose |
-|--------|-------|---------|
-| `database.py` | `DatabaseManager` | All SQLite CRUD + fine calculation |
-| `biometric_auth.py` | `FaceAuthenticator` | Webcam face-recognition login |
-| `barcode_scanner.py` | `BarcodeScanner` | Webcam ISBN barcode decoding |
-| `voice_nlp.py` | `SpeechListener`, `TextToSpeech` | Mic input + intent parsing + TTS |
-| `transaction_manager.py` | `TransactionManager` | Issue/Return business logic |
-| `dashboard.py` | `LibraryBotDashboard` | Tkinter GUI dashboard |
-
----
-
-## 8 · Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| `ModuleNotFoundError: face_recognition` | `pip install cmake dlib face-recognition` |
-| `ModuleNotFoundError: pyzbar` | `pip install pyzbar` + Linux: `sudo apt-get install libzbar0` |
-| Microphone not found | Check OS microphone permissions; install `pyaudio` |
-| TTS not speaking | `pip install pyttsx3`; on Linux: `sudo apt-get install espeak` |
-| Camera blank / no preview | Ensure PIL is installed: `pip install Pillow` |
-| Google Speech fails | Check internet; or use `use_sphinx=True` for offline mode |
+- Add an enrollment endpoint for face print capture.
+- Extend the frontend with user loan history and automated return reminders.
+- Harden production deployment with HTTPS and CSRF protections.
